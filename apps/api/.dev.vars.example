@@ -1,0 +1,6 @@
+# Copy to .dev.vars, which git ignores. Only the assistant needs a key.
+GOOGLE_GENERATIVE_AI_API_KEY=
+# Optional. Default: gemini-3.5-flash-lite
+# AGENT_MODEL=gemini-3.8-flash
+# Optional. Starts the clock at this instant, to order outside opening hours.
+# CLOCK_OVERRIDE=2026-12-23T18:00:00Z

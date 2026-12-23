@@ -11,9 +11,9 @@ if (!/_test$/.test(baseName)) {
   throw new Error(`Tests delete all data. The test database name must end in _test, not "${baseName}".`);
 }
 
-/** Creates an empty, migrated database for this test worker. */
-export async function createTestDatabase() {
-  const name = `${baseName}_${process.env.VITEST_POOL_ID ?? "1"}`;
+/** Creates an empty, migrated database for this test worker, replacing any earlier one. */
+export async function createTestDatabase(suffix = process.env.VITEST_POOL_ID ?? "1") {
+  const name = `${baseName}_${suffix}`;
   const adminUrl = new URL(base);
   adminUrl.pathname = "/postgres";
   const admin = new pg.Client({ connectionString: adminUrl.href });
@@ -29,5 +29,5 @@ export async function createTestDatabase() {
   await migrate(connection.db, {
     migrationsFolder: fileURLToPath(new URL("../../drizzle", import.meta.url)),
   });
-  return connection;
+  return { ...connection, url: url.href };
 }

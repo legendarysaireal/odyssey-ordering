@@ -1,6 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { orderEvents, orders, restaurantSettings, settingsChanges } from "../../src/db/schema.ts";
+import type { Context } from "../../src/domain/context.ts";
+import { loadSettings, updateSettings } from "../../src/domain/settings.ts";
+import { updateMenuItem } from "../../src/domain/menu.ts";
 import { CUSTOMERS, ITHAKI, MENU, ORDERS } from "../../src/seed/data.ts";
 import { useApp } from "../support/harness.ts";
 
@@ -38,8 +41,10 @@ describe("settings changed by two operators", () => {
   });
 
   it("lets exactly one of many simultaneous writers through", async () => {
-    const replies = await Promise.all(
-      Array.from({ length: 12 }, (_, i) => (i % 2 ? t.anna : t.nikos).patch("/v1/settings", fee(1000 + i))),
+    const replies = await t.race(
+      (holder) => loadSettings(holder.db, ITHAKI, "update"),
+      12,
+      () => Promise.all(Array.from({ length: 12 }, (_, i) => (i % 2 ? t.anna : t.nikos).patch("/v1/settings", fee(1000 + i)))),
     );
     const winners = replies.filter((r) => r.status === 200);
     expect(winners).toHaveLength(1);
@@ -80,25 +85,25 @@ describe("an order handled by two operators", () => {
   });
 });
 
-describe("orders racing with settings", () => {
-  it("never accepts an order at a price that was not current", async () => {
-    for (let round = 0; round < 8; round++) {
-      const feeBefore = (await t.anna.get("/v1/settings")).body.deliveryFeeCents;
-      const quote = (
-        await t.anna.post("/v1/quotes", {
-          customerId: CUSTOMERS.maria,
-          fulfillmentType: "delivery",
-          items: [{ menuItemId: MENU.moussaka, quantity: 2 }],
-        })
-      ).body;
-      const [submission] = await Promise.all([
-        t.anna.post("/v1/orders", { quoteId: quote.id }, { "idempotency-key": `race-${round}` }),
-        t.setSettings({ deliveryFeeCents: feeBefore + 10 }, t.nikos),
-      ]);
-      // Either the order came first at the quoted price, or it needs review.
-      if (submission.status === 201) expect(submission.body.deliveryFeeCents).toBe(feeBefore);
-      else expect(submission.body.error.code).toBe("quote_changed");
-    }
+describe("an order submitted while prices are changing", () => {
+  // The change has been written but not committed when the submission arrives.
+  // The submission must wait for it, not slip through at the old price.
+  it.each([
+    ["delivery fee", (ctx: Context) => updateSettings(ctx, { patch: { deliveryFeeCents: 999 }, expectedVersion: 1 })],
+    ["item price", (ctx: Context) => updateMenuItem(ctx, MENU.moussaka, { priceCents: 1999, expectedVersion: 1 })],
+  ])("waits for the new %s and asks for review", async (_, change) => {
+    const quote = (
+      await t.anna.post("/v1/quotes", {
+        customerId: CUSTOMERS.maria,
+        fulfillmentType: "delivery",
+        items: [{ menuItemId: MENU.moussaka, quantity: 2 }],
+      })
+    ).body;
+    const reply = await t.race(change, 1, () =>
+      t.anna.post("/v1/orders", { quoteId: quote.id }, { "idempotency-key": "race" }),
+    );
+    expect(reply.status).toBe(409);
+    expect(reply.body.error.code).toBe("quote_changed");
   });
 });
 

@@ -13,6 +13,20 @@ import { getSettings, planSettingsChange, updateSettings } from "./settings.ts";
 export type Proposal = typeof agentProposals.$inferSelect;
 type OrderChange = Omit<z.input<typeof orderActionInputSchema>, "expectedVersion">;
 
+/** Setting names as the operator knows them. */
+const LABELS: Record<string, string> = {
+  acceptingOrders: "Accepting orders",
+  pickupEnabled: "Pickup",
+  deliveryEnabled: "Delivery",
+  timezone: "Timezone",
+  preparationMinutes: "Preparation time",
+  pickupMinimumCents: "Pickup minimum",
+  deliveryMinimumCents: "Delivery minimum",
+  deliveryFeeCents: "Delivery fee",
+  autoAccept: "Auto-accept",
+};
+const labelFor = (field: string) => LABELS[field] ?? field.replace("weeklyHours.", "Hours on ");
+
 const LIFETIME_MS = 15 * 60_000;
 
 /** Which chat turn a proposal belongs to. */
@@ -41,7 +55,7 @@ export async function proposeSettingsChange(
     change: patch,
     observedVersion: current.version,
     preview: Object.entries(changes).map(([field, { before, after }]) => ({
-      field,
+      field: labelFor(field),
       before: show(field, before),
       after: show(field, after),
     })),
@@ -63,7 +77,7 @@ export async function proposeOrderAction(
     observedVersion: order.version,
     preview: [
       {
-        field: `Order ${orderId.slice(0, 8)}, ${order.customerName}, ${formatAmount(order.totalCents)}`,
+        field: `Order …${orderId.slice(-4)}, ${order.customerName}, ${order.fulfillmentType}, ${formatAmount(order.totalCents)}`,
         before: order.status,
         after: toStatus,
       },

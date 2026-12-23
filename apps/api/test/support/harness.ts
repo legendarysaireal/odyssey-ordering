@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import type { AgentModel } from "../../src/agent/run.ts";
 import type { Db } from "../../src/db/client.ts";
@@ -95,6 +96,28 @@ export function useApp() {
       const reply = await as.patch("/v1/settings", { expectedVersion: body.version, changes });
       if (reply.status !== 200) throw new Error(JSON.stringify(reply.body));
       return reply.body;
+    },
+
+    /**
+     * Forces a real race. Runs hold in an open transaction, starts the requests,
+     * waits until that many are blocked in the database, then commits.
+     */
+    async race<T>(hold: (ctx: Context) => Promise<unknown>, blocked: number, start: () => Promise<T>): Promise<T> {
+      let requests!: Promise<T>;
+      await state.db.transaction(async (tx) => {
+        await hold({ db: tx, clock, restaurantId: ITHAKI, actor: "holder" });
+        requests = start();
+        requests.catch(() => {});
+        for (let attempt = 0; ; attempt++) {
+          const { rows } = await state.db.execute<{ n: number }>(
+            sql`select count(*)::int as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`,
+          );
+          if (rows[0]!.n >= blocked) break;
+          if (attempt > 200) throw new Error(`only ${rows[0]!.n} of ${blocked} requests waited for the lock`);
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      });
+      return requests;
     },
 
     /** Everything a tenant could observe or lose, for before-and-after comparisons. */

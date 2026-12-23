@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "odyssey-ordering-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "dev": { "port": 8787 },
+  // Local development replaces this binding with DATABASE_URL (scripts/dev.ts).
+  // A deployment needs a real id, with query caching disabled: order submission
+  // must read current settings.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }]
+}

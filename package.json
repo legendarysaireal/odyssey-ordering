@@ -1,0 +1,23 @@
+{
+  "name": "odyssey-ordering",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed",
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "generate": "pnpm --filter api openapi && pnpm --filter web generate",
+    "check:contract": "pnpm generate && git diff --exit-code -- contracts apps/web/src/api/generated",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter api test",
+    "test:unit": "pnpm --filter api test:unit",
+    "test:worker": "pnpm --filter api test:worker",
+    "agent:demo": "pnpm --filter api agent:demo"
+  }
+}

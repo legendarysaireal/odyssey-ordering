@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: odyssey
+      POSTGRES_PASSWORD: odyssey
+      POSTGRES_DB: odyssey
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - odyssey-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odyssey -d odyssey"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+volumes:
+  odyssey-data:

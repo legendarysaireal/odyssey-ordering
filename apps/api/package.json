@@ -1,0 +1,36 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "openapi": "tsx scripts/export-openapi.ts",
+    "agent:demo": "tsx scripts/agent-demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:worker": "tsx scripts/worker-smoke.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "4.0.149",
+    "@hono/zod-openapi": "1.6.5",
+    "ai": "7.1.20",
+    "drizzle-orm": "0.45.4",
+    "drizzle-zod": "0.8.3",
+    "hono": "5.0.5",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

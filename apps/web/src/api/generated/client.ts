@@ -5,7 +5,7 @@
  * Every request acts on the restaurant its bearer token belongs to. Amounts are integer cents. Times are UTC instants, except opening hours, which are local to the restaurant.
  * OpenAPI spec version: 1.0.0
  */
-import { request } from '../http';
+import { request } from '../http.ts';
 export type BlockerDetails = {[key: string]: unknown};
 
 export interface Blocker {

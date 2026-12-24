@@ -51,6 +51,7 @@ pnpm test:worker     # places an order inside the real Workers runtime
 pnpm typecheck
 pnpm check:contract  # fails if the contract or client is out of date
 pnpm agent:demo      # real model, needs a key; writes traces/
+                     # add a word to run one scenario: pnpm agent:demo planted
 ```
 
 Tests need the Docker Postgres running. They create their own databases (`odyssey_test_*`) and never touch the demo data.

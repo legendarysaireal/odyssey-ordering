@@ -1,5 +1,5 @@
 import { and, asc, eq, sql } from "drizzle-orm";
-import { generateText, isStepCount, type LanguageModel, type ModelMessage } from "ai";
+import { APICallError, generateText, isStepCount, RetryError, type LanguageModel, type ModelMessage } from "ai";
 import { agentConversations, agentRuns, agentToolCalls } from "../db/schema.ts";
 import type { Context } from "../domain/context.ts";
 import { DomainError, notFound } from "../domain/errors.ts";
@@ -146,6 +146,7 @@ export async function runTurn(
       finish = { outcome: recorder.lastCallBroke ? "tool_failed" : "answered", text: result.text.trim() };
     }
   } catch (error) {
+    logModelError(error);
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     finish = timedOut
       ? { outcome: "limit_reached", text: "I stopped because this took too long. I made no changes." }
@@ -172,6 +173,14 @@ export async function runTurn(
     })
     .where(eq(agentRuns.id, runId));
   return getRun(ctx, runId);
+}
+
+/** Logs the provider's own explanation. Request headers are left out because they hold the key. */
+function logModelError(error: unknown) {
+  const cause = RetryError.isInstance(error) ? error.lastError : error;
+  console.error("model request failed", APICallError.isInstance(cause)
+    ? { status: cause.statusCode, response: cause.responseBody?.slice(0, 1000) }
+    : cause);
 }
 
 async function startRun(ctx: Context, agent: AgentModel, conversationId: string, userMessage: string): Promise<string> {

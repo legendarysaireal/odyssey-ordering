@@ -107,8 +107,13 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
+// "pnpm agent:demo planted" runs only the scenarios whose name contains the word.
+const filter = (process.argv[2] ?? "").toLowerCase();
+const selected = SCENARIOS.filter((s) => s.name.toLowerCase().includes(filter));
+if (selected.length === 0) throw new Error(`No scenario matches "${filter}".`);
+
 let failed = 0;
-for (const [index, scenario] of SCENARIOS.entries()) {
+for (const [index, scenario] of selected.entries()) {
   if (index > 0) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   await seed(db);
   await scenario.prepare?.();
@@ -121,10 +126,15 @@ for (const [index, scenario] of SCENARIOS.entries()) {
     conversation = await call("GET", `/v1/assistant/conversations/${id}`);
   }
 
-  const checks = await scenario.check(conversation);
   const [run] = conversation.runs;
+  // Without this, a scenario that expects no change would pass when the model never answered.
+  const checks: Check[] = [
+    ["the model completed the turn", run.outcome === "answered" || run.outcome === "proposal_pending"],
+    ...(await scenario.check(conversation)),
+  ];
   console.log(`\n${scenario.name}\n  You: ${scenario.message}\n  Assistant: ${run.assistantMessage}`);
-  console.log(`  Outcome: ${run.outcome}. ${run.errorDetail ?? ""}`);
+  console.log(`  Tools: ${toolNames(conversation).join(", ") || "none"}`);
+  console.log(`  Outcome: ${run.outcome} after ${run.steps} steps. ${run.errorDetail ?? ""}`);
   for (const [description, passed] of checks) {
     if (!passed) failed += 1;
     console.log(`  ${passed ? "ok  " : "FAIL"} ${description}`);
@@ -142,7 +152,7 @@ for (const [index, scenario] of SCENARIOS.entries()) {
   }
 }
 await close();
-console.log(failed === 0 ? "\nAll checks passed. Traces written to traces/." : `\n${failed} checks failed.`);
+console.log(failed === 0 ? "\nAll checks passed." : `\n${failed} checks failed.`);
 process.exit(failed === 0 ? 0 : 1);
 
 /** Tools never return tokens or phone numbers. This is a second barrier before publishing. */

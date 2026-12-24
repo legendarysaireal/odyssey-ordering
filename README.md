@@ -41,6 +41,8 @@ Secrets go in `apps/api/.dev.vars`, which git ignores. Everything except chat wo
 | `DATABASE_URL` | Another database | the Docker one |
 | `TEST_DATABASE_URL` | Another test server; the name must end in `_test` | the Docker server |
 
+Tested with `gemini-3.5-flash-lite` on 23 December 2026: all five `agent:demo` scenarios passed. In the first run, Google refused the fifth scenario's request with a 403; it passed when rerun.
+
 A free key from [Google AI Studio](https://aistudio.google.com/apikey) is enough. To use another provider, change `apps/api/src/agent/model.ts`.
 
 ## Test it

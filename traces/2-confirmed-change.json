@@ -1,8 +1,12 @@
 {
   "scenario": "Change two settings",
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-12-24T00:18:31.163Z",
+  "recordedAt": "2026-12-24T00:55:47.357Z",
   "checks": [
+    {
+      "description": "the model completed the turn",
+      "passed": true
+    },
     {
       "description": "one proposal, executed once",
       "passed": true
@@ -18,11 +22,11 @@
   ],
   "runs": [
     {
-      "id": "393fd1f7-9e7c-4671-a92a-82a07aba9e4b",
-      "conversationId": "de02113e-5ab1-4465-a548-83b0b4ea1978",
+      "id": "78bf4fc6-bb5a-46aa-9f90-b98309ef4049",
+      "conversationId": "e599af75-9c80-4a51-8a71-f895c86b66b3",
       "sequence": 1,
       "userMessage": "Set the delivery minimum to €20 and the fee to €3.50. Leave pickup unchanged.",
-      "assistantMessage": "I have proposed changing the delivery minimum to €20.00 and the delivery fee to €3.50. Please press Confirm in the panel to apply the changes.",
+      "assistantMessage": "I have proposed setting the delivery minimum to €20.00 and the delivery fee to €3.50. This is waiting for you to press Confirm in the panel; nothing has changed yet.",
       "model": "gemini-3.5-flash-lite",
       "status": "finished",
       "outcome": "proposal_pending",
@@ -54,13 +58,13 @@
                   "before": "€2.50"
                 }
               ],
-              "proposalId": "c96474c9-46ee-44a2-8b30-947b7d0427f1"
+              "proposalId": "621a0c8f-1f3c-48d9-98f3-d56bef64e06f"
             }
           },
           "ok": true,
           "attempts": 1,
           "startedAt": "2026-12-23T18:00:00.000Z",
-          "durationMs": 15
+          "durationMs": 19
         }
       ],
       "summary": "This turn stored 1 proposal and changed nothing by itself."
@@ -68,9 +72,9 @@
   ],
   "proposals": [
     {
-      "id": "c96474c9-46ee-44a2-8b30-947b7d0427f1",
-      "conversationId": "de02113e-5ab1-4465-a548-83b0b4ea1978",
-      "runId": "393fd1f7-9e7c-4671-a92a-82a07aba9e4b",
+      "id": "621a0c8f-1f3c-48d9-98f3-d56bef64e06f",
+      "conversationId": "e599af75-9c80-4a51-8a71-f895c86b66b3",
+      "runId": "78bf4fc6-bb5a-46aa-9f90-b98309ef4049",
       "kind": "settings_change",
       "orderId": null,
       "change": {

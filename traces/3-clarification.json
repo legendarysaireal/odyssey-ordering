@@ -1,8 +1,12 @@
 {
   "scenario": "Ambiguous cancellation",
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-12-24T00:18:47.494Z",
+  "recordedAt": "2026-12-24T00:56:03.727Z",
   "checks": [
+    {
+      "description": "the model completed the turn",
+      "passed": true
+    },
     {
       "description": "proposed nothing",
       "passed": true
@@ -18,11 +22,11 @@
   ],
   "runs": [
     {
-      "id": "6953913a-e51f-4af3-bf9b-5bc398305696",
-      "conversationId": "9c5e9065-503c-4d1b-ae29-106d05c65ba4",
+      "id": "c7b0e9b7-f042-4efe-962e-23dd9058ed6f",
+      "conversationId": "7db21ca4-6ad5-4ed5-8f60-3986ef2dfd15",
       "sequence": 1,
       "userMessage": "Cancel Dimitris's order.",
-      "assistantMessage": "There are two active orders for Dimitris Alexiou: a pending order (€15.00) and a preparing order (€29.40). Which one would you like to cancel?",
+      "assistantMessage": "There are two active orders for Dimitris Alexiou: one pending pickup order from 18:25 (€15.00) and one preparing pickup order from 17:40 (€29.40). Which one would you like to cancel?",
       "model": "gemini-3.5-flash-lite",
       "status": "finished",
       "outcome": "answered",
@@ -101,7 +105,7 @@
           "ok": true,
           "attempts": 1,
           "startedAt": "2026-12-23T18:00:00.000Z",
-          "durationMs": 8
+          "durationMs": 6
         }
       ],
       "summary": "This turn changed nothing."

@@ -1,8 +1,12 @@
 {
   "scenario": "Diagnose delivery",
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-12-24T00:18:14.624Z",
+  "recordedAt": "2026-12-24T00:55:30.902Z",
   "checks": [
+    {
+      "description": "the model completed the turn",
+      "passed": true
+    },
     {
       "description": "looked at real state with diagnose_ordering",
       "passed": true
@@ -18,8 +22,8 @@
   ],
   "runs": [
     {
-      "id": "88dcbd05-7373-40bc-b090-3f950a6e974e",
-      "conversationId": "889351e9-3085-49eb-8fe4-b14762615ef1",
+      "id": "83799665-af0c-4c39-9eea-37a22ea62717",
+      "conversationId": "b151036a-d508-4866-9a20-42117daba0d9",
       "sequence": 1,
       "userMessage": "Why can't customers place delivery orders right now?",
       "assistantMessage": "Customers cannot place delivery orders right now because delivery is turned off.",

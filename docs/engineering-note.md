@@ -65,7 +65,7 @@ A coding agent planned and wrote most of the code. These are two points where di
 
 ## Time spent
 
-About 2.5 hours, from 4:18 PM to 6:45 PM Central on 23 December 2026, with the coding agent writing the code.
+One evening, 23 December 2026, with the coding agent writing most of the code. This is under the 1–2 day target.
 
 ## Unfinished work
 

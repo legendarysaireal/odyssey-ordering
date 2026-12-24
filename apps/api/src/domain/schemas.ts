@@ -17,6 +17,14 @@ import { DomainError } from "./errors.ts";
  * a client that sends a price or a status gets an error, not silence.
  */
 
+/** Free text. PostgreSQL cannot store NUL characters or broken Unicode, so refuse them here. */
+export const freeText = (max: number, min = 0) =>
+  z
+    .string()
+    .trim()
+    .min(min)
+    .max(max)
+    .refine((text) => !text.includes("\0") && text.isWellFormed(), "Must be valid text without NUL characters.");
 const cents = (max: number) => z.number().int().min(0).max(max);
 const version = z.number().int().min(1).max(2_147_483_647);
 
@@ -58,8 +66,8 @@ export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
 export const expectedVersionSchema = version;
 
 const menuInput = createSelectSchema(menuItems, {
-  name: () => z.string().trim().min(1).max(120),
-  description: () => z.string().max(1000),
+  name: () => freeText(120, 1),
+  description: () => freeText(1000),
   priceCents: () => cents(100_000),
 }).pick({ name: true, description: true, priceCents: true, available: true });
 
@@ -68,15 +76,17 @@ export const menuItemCreateSchema = z.strictObject({
   description: menuInput.shape.description.default(""),
   available: menuInput.shape.available.default(true),
 });
-export const menuItemPatchSchema = z.strictObject({
-  ...menuInput.partial().shape,
-  expectedVersion: version,
-});
+export const menuItemPatchSchema = z
+  .strictObject({ ...menuInput.partial().shape, expectedVersion: version })
+  .refine(
+    ({ expectedVersion: _, ...changes }) => Object.values(changes).some((v) => v !== undefined),
+    "Name at least one field to change.",
+  );
 
 const customerInput = createSelectSchema(customers, {
-  name: () => z.string().trim().min(1).max(120),
-  phone: () => z.string().trim().min(3).max(40),
-  note: () => z.string().max(500),
+  name: () => freeText(120, 1),
+  phone: () => freeText(40, 3),
+  note: () => freeText(500),
 }).pick({ name: true, phone: true, note: true });
 export const customerCreateSchema = z.strictObject({
   name: customerInput.shape.name,
@@ -96,7 +106,7 @@ export const quoteCreateSchema = z.strictObject({
   items: cartSchema,
 });
 
-const orderColumns = createSelectSchema(orders, { note: () => z.string().max(500) });
+const orderColumns = createSelectSchema(orders, { note: () => freeText(500) });
 export const orderSubmitSchema = z.strictObject({
   quoteId: z.uuid(),
   note: orderColumns.shape.note.default(""),
@@ -106,7 +116,7 @@ export const orderActionSchema = z.enum(orderAction.enumValues);
 export const orderActionInputSchema = z.strictObject({
   action: orderActionSchema,
   expectedVersion: version,
-  reason: z.string().trim().min(1).max(500).optional(),
+  reason: freeText(500, 1).optional(),
 });
 
 export const idempotencyKeySchema = z.string().trim().min(1).max(200);

@@ -327,6 +327,19 @@ describe("failures and limits", () => {
     expect(await t.snapshot()).toEqual(before);
   });
 
+  it("records calls and replies containing characters the database refuses", async () => {
+    const { run, proposals } = await chat("cancel", [
+      [{ tool: "propose_order_action", input: { orderId: ORDERS.mariaPending, action: "cancel", reason: "a\0b\ud800" } }],
+      "That\0 did not work.",
+    ]);
+    expect(run).toMatchObject({
+      outcome: "answered",
+      assistantMessage: "That\uFFFD did not work.",
+      toolCalls: [{ ok: false, result: { error: { code: "invalid_input" } } }],
+    });
+    expect(proposals).toEqual([]);
+  });
+
   it("keeps a stored proposal when the model fails right after it", async () => {
     const { run, proposals } = await chat("fees", [propose(FEES), new Error("overloaded")]);
     expect(run.outcome).toBe("model_error");

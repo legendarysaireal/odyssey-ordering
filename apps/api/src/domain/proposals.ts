@@ -7,7 +7,7 @@ import { DomainError, notFound } from "./errors.ts";
 import type { OrderAction } from "./lifecycle.ts";
 import { formatAmount } from "./money.ts";
 import { applyOrderAction, getOrder, planOrderAction } from "./orders.ts";
-import type { orderActionInputSchema, SettingsPatch } from "./schemas.ts";
+import { orderActionInputSchema, parseInput, type SettingsPatch } from "./schemas.ts";
 import { getSettings, planSettingsChange, updateSettings } from "./settings.ts";
 
 export type Proposal = typeof agentProposals.$inferSelect;
@@ -66,8 +66,9 @@ export async function proposeOrderAction(
   ctx: Context,
   source: ProposalSource,
   orderId: string,
-  change: { action: OrderAction; reason?: string },
+  input: { action: OrderAction; reason?: string },
 ): Promise<Proposal> {
+  const change = parseInput(orderActionInputSchema.omit({ expectedVersion: true }), input);
   const order = await getOrder(ctx, orderId);
   const toStatus = planOrderAction(order.status, change.action);
   return store(ctx, source, {

@@ -314,7 +314,10 @@ export interface MenuItemCreate {
      * @maxLength 120
      */
   name: string;
-  /** @maxLength 1000 */
+  /**
+     * @minLength 0
+     * @maxLength 1000
+     */
   description?: string;
   /**
      * @minimum 0
@@ -330,7 +333,10 @@ export interface MenuItemPatch {
      * @maxLength 120
      */
   name?: string;
-  /** @maxLength 1000 */
+  /**
+     * @minLength 0
+     * @maxLength 1000
+     */
   description?: string;
   /**
      * @minimum 0
@@ -366,7 +372,10 @@ export interface CustomerCreate {
      * @nullable
      */
   phone?: string | null;
-  /** @maxLength 500 */
+  /**
+     * @minLength 0
+     * @maxLength 500
+     */
   note?: string;
 }
 
@@ -582,7 +591,10 @@ export type Order = OrderSummary & {
 
 export interface OrderSubmit {
   quoteId: string;
-  /** @maxLength 500 */
+  /**
+     * @minLength 0
+     * @maxLength 500
+     */
   note?: string;
 }
 

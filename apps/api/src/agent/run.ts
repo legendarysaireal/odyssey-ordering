@@ -166,7 +166,7 @@ export async function runTurn(
     .set({
       status: "finished",
       outcome,
-      assistantMessage: finish.text,
+      assistantMessage: storable(finish.text),
       errorDetail: finish.errorDetail ?? null,
       steps,
       finishedAt: ctx.clock.now(),
@@ -228,6 +228,16 @@ const toMessages = (runs: Run[]): ModelMessage[] =>
     { role: "assistant" as const, content: run.assistantMessage ?? "(This turn was interrupted.)" },
   ]);
 
+/** Model output can hold characters PostgreSQL refuses. Replace them so the record is never lost. */
+function storable<T>(value: T): T {
+  if (typeof value === "string") return value.replaceAll("\0", "\uFFFD").toWellFormed() as T;
+  if (Array.isArray(value)) return value.map(storable) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [storable(k), storable(v)])) as T;
+  }
+  return value;
+}
+
 /** Stores every tool call and decides when repeated failure must end the turn. */
 function createRecorder(ctx: Context, runId: string) {
   let sequence = 0;
@@ -252,8 +262,8 @@ function createRecorder(ctx: Context, runId: string) {
     }
     await ctx.db.insert(agentToolCalls).values({
       ...entry,
-      input: entry.input ?? null,
-      result,
+      input: storable(entry.input ?? null),
+      result: storable(result),
       ok: result.ok,
       runId,
       restaurantId: ctx.restaurantId,

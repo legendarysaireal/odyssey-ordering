@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openingWindows, restaurantSettings, settingsChanges } from "../../src/db/schema.ts";
-import { ITHAKI } from "../../src/seed/data.ts";
+import { ITHAKI, MENU, ORDERS } from "../../src/seed/data.ts";
 import { useApp } from "../support/harness.ts";
 
 const t = useApp();
@@ -98,6 +98,24 @@ describe("requests", () => {
     expect((await t.anna.get("/v1/orders?status=eaten")).status).toBe(400);
     expect((await t.anna.patch("/v1/settings", { changes: { deliveryFeeCents: 1 } })).status).toBe(400);
     expect((await t.anna.get("/v1/nowhere")).status).toBe(404);
+  });
+
+  it("refuses text the database cannot store", async () => {
+    const before = await t.snapshot();
+    const nul = "a\0b";
+    const replies = [
+      await t.anna.post("/v1/customers", { name: nul }),
+      await t.anna.post("/v1/menu-items", { name: "Soup", priceCents: 500, description: nul }),
+      await t.anna.post(`/v1/orders/${ORDERS.mariaPending}/actions`, { action: "cancel", expectedVersion: 1, reason: nul }),
+    ];
+    expect(replies.map((r) => r.status)).toEqual([400, 400, 400]);
+    expect(await t.snapshot()).toEqual(before);
+  });
+
+  it("refuses a menu change that names nothing to change", async () => {
+    const before = await t.snapshot();
+    expect((await t.anna.patch(`/v1/menu-items/${MENU.moussaka}`, { expectedVersion: 1 })).status).toBe(400);
+    expect(await t.snapshot()).toEqual(before);
   });
 
   it("stores exactly the ten settings", async () => {

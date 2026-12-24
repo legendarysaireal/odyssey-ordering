@@ -14,6 +14,7 @@ import {
 } from "../db/schema.ts";
 import {
   customerCreateSchema,
+  freeText,
   menuItemCreateSchema,
   menuItemPatchSchema,
   orderActionInputSchema,
@@ -122,5 +123,5 @@ export const Conversation = z
   .object({ id: z.uuid(), createdAt: instant(), runs: z.array(Run), proposals: z.array(Proposal) })
   .openapi("Conversation");
 export const ChatMessage = z
-  .strictObject({ message: z.string().trim().min(1).max(2000) })
+  .strictObject({ message: freeText(2000, 1) })
   .openapi("ChatMessage");

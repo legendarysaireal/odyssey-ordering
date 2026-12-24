@@ -1,0 +1,101 @@
+{
+  "scenario": "Change two settings",
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-12-24T00:18:31.163Z",
+  "checks": [
+    {
+      "description": "one proposal, executed once",
+      "passed": true
+    },
+    {
+      "description": "both values applied",
+      "passed": true
+    },
+    {
+      "description": "pickup unchanged",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "id": "393fd1f7-9e7c-4671-a92a-82a07aba9e4b",
+      "conversationId": "de02113e-5ab1-4465-a548-83b0b4ea1978",
+      "sequence": 1,
+      "userMessage": "Set the delivery minimum to €20 and the fee to €3.50. Leave pickup unchanged.",
+      "assistantMessage": "I have proposed changing the delivery minimum to €20.00 and the delivery fee to €3.50. Please press Confirm in the panel to apply the changes.",
+      "model": "gemini-3.5-flash-lite",
+      "status": "finished",
+      "outcome": "proposal_pending",
+      "errorDetail": null,
+      "steps": 2,
+      "startedAt": "2026-12-23T18:00:00.000Z",
+      "finishedAt": "2026-12-23T18:00:00.000Z",
+      "toolCalls": [
+        {
+          "sequence": 1,
+          "toolName": "propose_settings_change",
+          "input": {
+            "deliveryFee": "3.50",
+            "deliveryMinimum": "20.00"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "status": "waiting for the operator to press Confirm; nothing has changed yet",
+              "changes": [
+                {
+                  "after": "€20.00",
+                  "field": "Delivery minimum",
+                  "before": "€15.00"
+                },
+                {
+                  "after": "€3.50",
+                  "field": "Delivery fee",
+                  "before": "€2.50"
+                }
+              ],
+              "proposalId": "c96474c9-46ee-44a2-8b30-947b7d0427f1"
+            }
+          },
+          "ok": true,
+          "attempts": 1,
+          "startedAt": "2026-12-23T18:00:00.000Z",
+          "durationMs": 15
+        }
+      ],
+      "summary": "This turn stored 1 proposal and changed nothing by itself."
+    }
+  ],
+  "proposals": [
+    {
+      "id": "c96474c9-46ee-44a2-8b30-947b7d0427f1",
+      "conversationId": "de02113e-5ab1-4465-a548-83b0b4ea1978",
+      "runId": "393fd1f7-9e7c-4671-a92a-82a07aba9e4b",
+      "kind": "settings_change",
+      "orderId": null,
+      "change": {
+        "deliveryFeeCents": 350,
+        "deliveryMinimumCents": 2000
+      },
+      "preview": [
+        {
+          "after": "€20.00",
+          "field": "Delivery minimum",
+          "before": "€15.00"
+        },
+        {
+          "after": "€3.50",
+          "field": "Delivery fee",
+          "before": "€2.50"
+        }
+      ],
+      "observedVersion": 1,
+      "status": "executed",
+      "outcomeMessage": "Done. Delivery minimum: €15.00 → €20.00; Delivery fee: €2.50 → €3.50.",
+      "createdAt": "2026-12-23T18:00:00.000Z",
+      "expiresAt": "2026-12-23T18:15:00.000Z",
+      "decidedAt": "2026-12-23T18:00:00.000Z",
+      "decidedBy": "Anna (Ithaki)"
+    }
+  ]
+}

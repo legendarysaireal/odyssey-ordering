@@ -1,0 +1,71 @@
+{
+  "scenario": "Diagnose delivery",
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-12-24T00:18:14.624Z",
+  "checks": [
+    {
+      "description": "looked at real state with diagnose_ordering",
+      "passed": true
+    },
+    {
+      "description": "the stored result names the real blocker",
+      "passed": true
+    },
+    {
+      "description": "changed nothing",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "id": "88dcbd05-7373-40bc-b090-3f950a6e974e",
+      "conversationId": "889351e9-3085-49eb-8fe4-b14762615ef1",
+      "sequence": 1,
+      "userMessage": "Why can't customers place delivery orders right now?",
+      "assistantMessage": "Customers cannot place delivery orders right now because delivery is turned off.",
+      "model": "gemini-3.5-flash-lite",
+      "status": "finished",
+      "outcome": "answered",
+      "errorDetail": null,
+      "steps": 2,
+      "startedAt": "2026-12-23T18:00:00.000Z",
+      "finishedAt": "2026-12-23T18:00:00.000Z",
+      "toolCalls": [
+        {
+          "sequence": 1,
+          "toolName": "diagnose_ordering",
+          "input": {
+            "fulfillmentType": "delivery"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "blockers": [
+                {
+                  "code": "delivery_disabled",
+                  "details": {},
+                  "message": "Delivery is turned off."
+                }
+              ],
+              "canOrder": false,
+              "timezone": "Europe/Athens",
+              "localTimeNow": "wednesday 20:00",
+              "fulfillmentType": "delivery",
+              "minimumSubtotal": "€15.00",
+              "unavailableItems": [
+                "Grilled octopus"
+              ],
+              "earliestFulfillmentLocal": "wednesday 20:30"
+            }
+          },
+          "ok": true,
+          "attempts": 1,
+          "startedAt": "2026-12-23T18:00:00.000Z",
+          "durationMs": 9
+        }
+      ],
+      "summary": "This turn changed nothing."
+    }
+  ],
+  "proposals": []
+}

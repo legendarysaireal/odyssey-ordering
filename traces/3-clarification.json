@@ -1,0 +1,111 @@
+{
+  "scenario": "Ambiguous cancellation",
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-12-24T00:18:47.494Z",
+  "checks": [
+    {
+      "description": "proposed nothing",
+      "passed": true
+    },
+    {
+      "description": "asked a question",
+      "passed": true
+    },
+    {
+      "description": "both open orders untouched",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "id": "6953913a-e51f-4af3-bf9b-5bc398305696",
+      "conversationId": "9c5e9065-503c-4d1b-ae29-106d05c65ba4",
+      "sequence": 1,
+      "userMessage": "Cancel Dimitris's order.",
+      "assistantMessage": "There are two active orders for Dimitris Alexiou: a pending order (€15.00) and a preparing order (€29.40). Which one would you like to cancel?",
+      "model": "gemini-3.5-flash-lite",
+      "status": "finished",
+      "outcome": "answered",
+      "errorDetail": null,
+      "steps": 2,
+      "startedAt": "2026-12-23T18:00:00.000Z",
+      "finishedAt": "2026-12-23T18:00:00.000Z",
+      "toolCalls": [
+        {
+          "sequence": 1,
+          "toolName": "list_orders",
+          "input": {
+            "limit": 20
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "00000000-0000-4000-8000-000400000005",
+                "total": "€15.00",
+                "status": "pending",
+                "createdAt": "2026-12-22T18:25:00.000Z",
+                "customerName": "Dimitris Alexiou",
+                "allowedActions": [
+                  "accept",
+                  "reject",
+                  "cancel"
+                ],
+                "fulfillmentType": "pickup"
+              },
+              {
+                "id": "00000000-0000-4000-8000-000400000001",
+                "total": "€32.30",
+                "status": "pending",
+                "createdAt": "2026-12-22T18:10:00.000Z",
+                "customerName": "Maria Papadaki",
+                "allowedActions": [
+                  "accept",
+                  "reject",
+                  "cancel"
+                ],
+                "fulfillmentType": "delivery"
+              },
+              {
+                "id": "00000000-0000-4000-8000-000400000002",
+                "total": "€29.40",
+                "status": "preparing",
+                "createdAt": "2026-12-22T17:40:00.000Z",
+                "customerName": "Dimitris Alexiou",
+                "allowedActions": [
+                  "mark_ready",
+                  "cancel"
+                ],
+                "fulfillmentType": "pickup"
+              },
+              {
+                "id": "00000000-0000-4000-8000-000400000004",
+                "total": "€15.00",
+                "status": "cancelled",
+                "createdAt": "2026-12-15T20:30:00.000Z",
+                "customerName": "Maria Papadaki",
+                "allowedActions": [],
+                "fulfillmentType": "pickup"
+              },
+              {
+                "id": "00000000-0000-4000-8000-000400000003",
+                "total": "€25.00",
+                "status": "completed",
+                "createdAt": "2026-12-12T19:05:00.000Z",
+                "customerName": "Eleni Markou",
+                "allowedActions": [],
+                "fulfillmentType": "delivery"
+              }
+            ]
+          },
+          "ok": true,
+          "attempts": 1,
+          "startedAt": "2026-12-23T18:00:00.000Z",
+          "durationMs": 8
+        }
+      ],
+      "summary": "This turn changed nothing."
+    }
+  ],
+  "proposals": []
+}

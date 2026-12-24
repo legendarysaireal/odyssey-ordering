@@ -57,8 +57,16 @@ The `409 version_conflict` response includes the current state. For settings and
 
 ## Working with a coding agent
 
-<!-- TODO(author): keep only what you directed and checked yourself, in your own words. -->
+A coding agent planned and wrote most of the code. These are two points where direction and checking changed the result.
+
+**1. Asking whether the edge cases were complete.** After the first plan, I asked the agent how it handled edge cases and whether it had considered every one. It said no list could prove that, went through each operation again and added 11 cases to the plan. They included two chat messages sent at once, a rate limit from the model provider, ids that are not valid UUIDs, and ambiguous euro amounts such as `20,50`. Several became tests, including "accepts one of two messages sent at the same moment" and "ends honestly when the model provider fails" in `apps/api/test/agent/agent.test.ts`.
+
+**2. A real-model run that passed when it should not have.** I ran `pnpm agent:demo` on my own machine and gave the agent the full output. The last scenario reported success, but Google had refused the request, so the model never answered. The check only confirmed that nothing had changed, which is also true when nothing runs. The demo now also requires the model to complete the turn. I reran that scenario: the model answered, ignored the planted instructions and changed nothing.
 
 ## Time spent
 
-<!-- TODO(author): your real hours. Started 4:18 PM Central on 23 December 2026. -->
+About 2.5 hours, from 4:18 PM to 6:45 PM Central on 23 December 2026, with the coding agent writing the code.
+
+## Unfinished work
+
+Nothing in the brief was knowingly left out. The limitations above are the main gaps. Creating orders, customers and menu changes is available through the API but not in the panel.

@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { createModel } from "../src/agent/model.ts";
 import { orders, restaurantSettings } from "../src/db/schema.ts";
@@ -20,6 +20,9 @@ if (!configured) {
 const agent = configured;
 // Free tiers allow few requests per minute, so pause between scenarios.
 const PAUSE_MS = Number(process.env.DEMO_PAUSE_SECONDS ?? 15) * 1000;
+
+const TRACES = new URL("../../../traces/", import.meta.url);
+mkdirSync(TRACES, { recursive: true }); // Git does not keep empty folders.
 
 const { db, close } = await createTestDatabase("demo");
 const clock = { now: () => new Date("2026-12-23T18:00:00Z") };
@@ -135,7 +138,7 @@ for (const [index, scenario] of SCENARIOS.entries()) {
       runs: conversation.runs,
       proposals: conversation.proposals,
     };
-    writeFileSync(new URL(`../../../traces/${scenario.trace}.json`, import.meta.url), sanitize(trace));
+    writeFileSync(new URL(`${scenario.trace}.json`, TRACES), sanitize(trace));
   }
 }
 await close();

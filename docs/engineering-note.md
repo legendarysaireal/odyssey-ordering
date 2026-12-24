@@ -65,7 +65,11 @@ A coding agent planned and wrote most of the code. These are two points where di
 
 ## Time spent
 
+<<<<<<< HEAD
 Time spent was 1 working day(23 December 2026), with the coding agent writing the code. 
+=======
+One evening, 23 December 2026, with the coding agent writing most of the code. This is under the 1–2 day target.
+>>>>>>> d083ddf391ea678c73b33e2c99f810548f98b5e6
 
 ## Unfinished work
 
